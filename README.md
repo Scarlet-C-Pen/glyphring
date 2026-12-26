@@ -6,7 +6,7 @@
     100 % offline, <em>local-first</em> y sin servidores.
   </p>
   <p>
-    <a href="https://scarletcpen.github.io/glyphring/"><strong>✦ Abrir GlyphRing en el navegador (sin instalar nada) ✦</strong></a>
+    <a href="https://scarlet-c-pen.github.io/glyphring/"><strong>✦ Abrir GlyphRing en el navegador (sin instalar nada) ✦</strong></a>
   </p>
 </div>
 
@@ -16,7 +16,7 @@
 
 Puedes abrir la versión en vivo en GitHub Pages sin instalar nada:
 
-👉 **[https://scarletcpen.github.io/glyphring/](https://scarletcpen.github.io/glyphring/)**
+👉 **[https://scarlet-c-pen.github.io/glyphring/](https://scarlet-c-pen.github.io/glyphring/)**
 
 Aunque se carga desde la web, **GlyphRing funciona 100 % en local**: todos tus glifos, categorías, reglas y paquetes se guardan únicamente en la base de datos IndexedDB de tu navegador (`glyphring-db`). No hay cuentas, ni nube, ni envío de archivos a servidores externos.
 
