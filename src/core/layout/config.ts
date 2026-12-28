@@ -17,6 +17,8 @@ export const DEFAULT_LAYOUT: Readonly<LayoutConfig> = {
 };
 
 export const MAX_PER_RING_RANGE = { min: 3, max: 64 } as const;
+export const GLYPH_SIZE_RANGE = { min: 36, max: 220 } as const;
+export const OUTER_RADIUS_RANGE = { min: 160, max: 420 } as const;
 
 const clamp = (v: number, min: number, max: number): number => Math.min(max, Math.max(min, v));
 const positive = (v: number, fallback: number): number =>
@@ -26,7 +28,9 @@ const positive = (v: number, fallback: number): number =>
 export function resolveLayoutConfig(partial: Partial<LayoutConfig> = {}): LayoutConfig {
   const c = { ...DEFAULT_LAYOUT, ...partial };
   const size = positive(c.size, DEFAULT_LAYOUT.size);
-  const outerRadius = positive(c.outerRadius, size * 0.4);
+  const maxOuter = size * 0.44;
+  const minOuter = size * 0.12;
+  const outerRadius = clamp(positive(c.outerRadius, size * 0.4), minOuter, maxOuter);
   return {
     ...c,
     size,

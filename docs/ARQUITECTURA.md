@@ -147,13 +147,13 @@ En `src/stores/editorStore.svelte.ts`, las propiedades derivadas (`ast`, `layout
 
 | Qué quieres cambiar | Archivo exacto |
 | :--- | :--- |
-| Valores por defecto (`size`, `outerRadius`, `minRadius`, `maxPerRing`, `ringGap`, `glyphSize`, `startAngle`, etc.) y límites seguros | `src/core/layout/config.ts` (`DEFAULT_LAYOUT`, `MAX_PER_RING_RANGE`, `resolveLayoutConfig`) |
-| Cómo se reparten los nodos entre anillos, capacidad proporcional de anillos interiores, compresión automática de `ringGap`, `SLOT_FILL` y `BAND_FILL` | `src/core/layout/ringAllocator.ts` |
-| Disposición de nodos compuestos (`radial`, `cluster`, `arc`) y su escala | `src/core/layout/compoundLayout.ts` |
+| Valores por defecto (`size`, `outerRadius`, `minRadius`, `maxPerRing`, `ringGap`, `glyphSize`, `startAngle`, etc.) y rangos seguros (`MAX_PER_RING_RANGE`, `GLYPH_SIZE_RANGE` `36–220px`, `OUTER_RADIUS_RANGE` `160–420px`) | `src/core/layout/config.ts` (`DEFAULT_LAYOUT`, `resolveLayoutConfig`) |
+| Cómo se reparten los nodos entre anillos, auto-encuadre de 1 anillo sin recortar el `viewBox` (`OUTER_EDGE_RATIO`), capacidad proporcional de anillos interiores, compresión automática de `ringGap`, `SLOT_FILL` y `BAND_FILL` | `src/core/layout/ringAllocator.ts` |
+| Disposición de nodos compuestos (`radial`, `cluster` con empaquetado de cajas cuadradas √2 para evitar solapes y respetar el aro exterior, `arc`) | `src/core/layout/compoundLayout.ts` |
 | Cálculos polares, ángulos y cuerdas entre vecinos | `src/core/layout/geometry.ts` |
 | Orquestación de `layoutSeal` y orientación de glifos (`rotateGlyphs`) | `src/core/layout/index.ts` |
 | Tipos `LayoutConfig`, `CompoundMode`, `RingSpec`, `Placement` | `src/core/types/layout.ts` |
-| Controles y rangos de los sliders en el inspector derecho | `src/components/editor/LayoutSliders.svelte` |
+| Controles y rangos de los sliders en el inspector derecho (incluido **Radio base** `160–420px` y **Tamaño de glifo** `36–220px`) | `src/components/editor/LayoutSliders.svelte` |
 | Pruebas del layout | `tests/core/layout/rings.test.ts`, `tests/core/layout/compounds.test.ts`, `tests/core/layout/geometry.test.ts` |
 
 ### Ajustar la exportación PNG (y SVG)

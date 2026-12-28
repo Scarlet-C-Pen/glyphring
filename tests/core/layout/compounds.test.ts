@@ -63,6 +63,27 @@ describe('compuestos · geometría específica', () => {
     for (const v of d) expect(v).toBeCloseTo(d[0]!);
   });
 
+  it.each([4, 5, 7])('cluster con %i sub-glifos separa las cajas cuadradas (√2) y no invade el aro exterior', (n) => {
+    const compAst = n === 5 ? ast : syntheticAst(6, [n]);
+    const nodeIdx = n === 5 ? 2 : 0;
+    const layout = layoutSeal(compAst, { compoundMode: 'cluster' });
+    const ring = layout.rings[0]!;
+    const outerBorder = ring.radius + ring.band * 0.52;
+    const parts = layout.placements.filter((p) => p.nodeIndex === nodeIdx);
+    expect(parts).toHaveLength(n);
+
+    for (let i = 0; i < parts.length; i++) {
+      const p = parts[i]!;
+      // Esquina más exterior de la caja cuadrada permanece dentro del aro exterior
+      expect(radius(p) + (p.size * Math.SQRT2) / 2).toBeLessThan(outerBorder);
+      for (let j = i + 1; j < parts.length; j++) {
+        const q = parts[j]!;
+        const centerDist = Math.hypot(p.x - q.x, p.y - q.y);
+        expect(centerDist).toBeGreaterThan(((p.size + q.size) * Math.SQRT2) / 2);
+      }
+    }
+  });
+
   it('rotateGlyphs=false deja los glifos derechos', () => {
     const layout = layoutSeal(ast, { rotateGlyphs: false });
     expect(layout.placements.every((p) => p.rotation === 0)).toBe(true);

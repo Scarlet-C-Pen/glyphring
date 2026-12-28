@@ -1,5 +1,6 @@
 <script lang="ts">
-  import type { CompoundMode, Direction, RadialOrder } from '../../core/types/layout';
+  import type { CompoundMode, Direction, LayoutConfig, RadialOrder } from '../../core/types/layout';
+  import { GLYPH_SIZE_RANGE, OUTER_RADIUS_RANGE } from '../../core/layout';
   import { editorStore } from '../../stores/editorStore.svelte';
 
   const cfg = $derived(editorStore.layoutConfig);
@@ -9,6 +10,19 @@
     { id: 'cluster', label: 'Racimo' },
     { id: 'arc', label: 'Arco' },
   ];
+
+  type SliderKey = 'maxPerRing' | 'outerRadius' | 'glyphSize' | 'ringGap' | 'startAngle';
+  const SLIDERS: { key: SliderKey; label: string; min: number; max: number; step: number; unit: string }[] = [
+    { key: 'maxPerRing', label: 'Máx. nodos por anillo', min: 8, max: 20, step: 1, unit: '' },
+    { key: 'outerRadius', label: 'Radio base', min: OUTER_RADIUS_RANGE.min, max: OUTER_RADIUS_RANGE.max, step: 10, unit: 'px' },
+    { key: 'glyphSize', label: 'Tamaño de glifo', min: GLYPH_SIZE_RANGE.min, max: GLYPH_SIZE_RANGE.max, step: 2, unit: 'px' },
+    { key: 'ringGap', label: 'Separación entre anillos', min: 60, max: 160, step: 5, unit: 'px' },
+    { key: 'startAngle', label: 'Ángulo inicial (-90° = 12h)', min: -180, max: 180, step: 15, unit: '°' },
+  ];
+
+  function setNum(key: SliderKey, val: number) {
+    editorStore.patchLayout({ [key]: val } as Partial<LayoutConfig>);
+  }
 </script>
 
 <section class="flex flex-col gap-3 border-t border-neutral-800 pt-3 text-xs">
@@ -45,53 +59,19 @@
     </label>
   {/if}
 
-  <label class="flex flex-col gap-1">
-    <div class="flex justify-between text-[11px]">
-      <span class="text-neutral-400">Máx. nodos por anillo</span>
-      <span class="font-mono text-neutral-200">{cfg.maxPerRing}</span>
-    </div>
-    <input
-      type="range" min="8" max="20" step="1" value={cfg.maxPerRing}
-      oninput={(e) => editorStore.patchLayout({ maxPerRing: Number(e.currentTarget.value) })}
-      class="accent-violet-500"
-    />
-  </label>
-
-  <label class="flex flex-col gap-1">
-    <div class="flex justify-between text-[11px]">
-      <span class="text-neutral-400">Tamaño de glifo</span>
-      <span class="font-mono text-neutral-200">{cfg.glyphSize}px</span>
-    </div>
-    <input
-      type="range" min="36" max="120" step="2" value={cfg.glyphSize}
-      oninput={(e) => editorStore.patchLayout({ glyphSize: Number(e.currentTarget.value) })}
-      class="accent-violet-500"
-    />
-  </label>
-
-  <label class="flex flex-col gap-1">
-    <div class="flex justify-between text-[11px]">
-      <span class="text-neutral-400">Separación entre anillos</span>
-      <span class="font-mono text-neutral-200">{cfg.ringGap}px</span>
-    </div>
-    <input
-      type="range" min="60" max="160" step="5" value={cfg.ringGap}
-      oninput={(e) => editorStore.patchLayout({ ringGap: Number(e.currentTarget.value) })}
-      class="accent-violet-500"
-    />
-  </label>
-
-  <label class="flex flex-col gap-1">
-    <div class="flex justify-between text-[11px]">
-      <span class="text-neutral-400">Ángulo inicial (-90° = 12h)</span>
-      <span class="font-mono text-neutral-200">{cfg.startAngle}°</span>
-    </div>
-    <input
-      type="range" min="-180" max="180" step="15" value={cfg.startAngle}
-      oninput={(e) => editorStore.patchLayout({ startAngle: Number(e.currentTarget.value) })}
-      class="accent-violet-500"
-    />
-  </label>
+  {#each SLIDERS as s (s.key)}
+    <label class="flex flex-col gap-1">
+      <div class="flex justify-between text-[11px]">
+        <span class="text-neutral-400">{s.label}</span>
+        <span class="font-mono text-neutral-200">{cfg[s.key]}{s.unit}</span>
+      </div>
+      <input
+        type="range" min={s.min} max={s.max} step={s.step} value={cfg[s.key]}
+        oninput={(e) => setNum(s.key, Number(e.currentTarget.value))}
+        class="accent-violet-500"
+      />
+    </label>
+  {/each}
 
   <div class="grid grid-cols-2 gap-2 text-[11px] text-neutral-300">
     <label class="flex items-center gap-1.5">

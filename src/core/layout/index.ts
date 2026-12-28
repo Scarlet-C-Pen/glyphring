@@ -82,7 +82,13 @@ export function layoutSeal(ast: SealAST, partial: Partial<LayoutConfig> = {}): S
   };
 }
 
-export { DEFAULT_LAYOUT, resolveLayoutConfig } from './config';
-export { allocateRings, ringOfNode } from './ringAllocator';
+export {
+  DEFAULT_LAYOUT,
+  GLYPH_SIZE_RANGE,
+  MAX_PER_RING_RANGE,
+  OUTER_RADIUS_RANGE,
+  resolveLayoutConfig,
+} from './config';
+export { allocateRings, OUTER_EDGE_RATIO, ringOfNode } from './ringAllocator';
 export { placeCompound } from './compoundLayout';
 export * from './geometry';

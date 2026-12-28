@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { allocateRings, ringOfNode } from '../../../src/core/layout/ringAllocator';
-import { layoutSeal, resolveLayoutConfig } from '../../../src/core/layout';
+import { allocateRings, OUTER_EDGE_RATIO, ringOfNode } from '../../../src/core/layout/ringAllocator';
+import { GLYPH_SIZE_RANGE, layoutSeal, OUTER_RADIUS_RANGE, resolveLayoutConfig } from '../../../src/core/layout';
 import { minClearance, syntheticAst } from '../../helpers/geometry';
 
 const cfg = resolveLayoutConfig({ maxPerRing: 12 });
@@ -74,5 +74,30 @@ describe('layout · sin encimados', () => {
       { ringIndex: 0, kind: 'inverted-spikes', ruleId: 'r1' },
       { ringIndex: 2, kind: 'runic-ticks', ruleId: 'r2' },
     ]);
+  });
+});
+
+describe('layout · 1 anillo con glifos grandes y radio base', () => {
+  it('permite glifos de hasta 220px en 1 anillo sin recortar el viewBox ni encimarlos', () => {
+    const layout = layoutSeal(syntheticAst(4), { glyphSize: GLYPH_SIZE_RANGE.max });
+    const ring = layout.rings[0]!;
+    expect(layout.rings).toHaveLength(1);
+    expect(ring.slotSize).toBeCloseTo(220, 4);
+    expect(ring.radius + ring.band * 0.52).toBeLessThanOrEqual(layout.config.size * OUTER_EDGE_RATIO + 1e-6);
+    expect(minClearance(layout.placements)).toBeGreaterThan(0);
+  });
+
+  it('radio base compacto reduce el espacio vacío sin solapar glifos', () => {
+    const compact = layoutSeal(syntheticAst(4), { outerRadius: OUTER_RADIUS_RANGE.min, glyphSize: 160 });
+    const ring = compact.rings[0]!;
+    expect(ring.radius).toBe(OUTER_RADIUS_RANGE.min);
+    expect(ring.slotSize).toBeCloseTo(160, 4);
+    expect(ring.radius + ring.band * 0.52).toBeLessThanOrEqual(compact.config.size * OUTER_EDGE_RATIO + 1e-6);
+    expect(minClearance(compact.placements)).toBeGreaterThan(0);
+  });
+
+  it('resolveLayoutConfig acota outerRadius extremo dentro de márgenes seguros', () => {
+    expect(resolveLayoutConfig({ outerRadius: 900 }).outerRadius).toBe(440);
+    expect(resolveLayoutConfig({ outerRadius: 20 }).outerRadius).toBe(120);
   });
 });

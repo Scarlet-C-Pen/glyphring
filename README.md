@@ -27,7 +27,7 @@ Aunque se carga desde la web, **GlyphRing funciona 100 % en local**: todos tus g
 
 ## ✨ Características principales
 
-- **Cánticos y nodos compuestos:** escribe tokens separados por espacios para repartir glifos alrededor del círculo y únelos con guion (`-`) para formar compuestos (por ejemplo `Vek-Sol-San`). El motor reparte automáticamente en anillos concéntricos interiores cuando superas el límite por anillo y soporta 3 disposiciones para compuestos: **Radial** (borde → centro o centro → borde), **Racimo** (`cluster`) y **Arco** (`arc`).
+- **Cánticos y nodos compuestos:** escribe tokens separados por espacios para repartir glifos alrededor del círculo y únelos con guion (`-`) para formar compuestos (por ejemplo `Vek-Sol-San`). El motor reparte automáticamente en anillos concéntricos interiores cuando superas el límite por anillo, permite ajustar el **Radio base** y **Tamaño de glifo** (hasta `220px` con encuadre seguro en sellos de 1 anillo) y soporta 3 disposiciones para compuestos: **Radial** (borde → centro o centro → borde), **Racimo** (`cluster`) y **Arco** (`arc`).
 - **Filtros procedurales en tiempo real:** 4 estéticas SVG configurables con parámetros propios y semilla reproducible:
   - **Limpio** (`clean`): vector puro y nítido.
   - **Tiza** (`chalk`): bordes rotos y grano poroso (rugosidad, grano y semilla).

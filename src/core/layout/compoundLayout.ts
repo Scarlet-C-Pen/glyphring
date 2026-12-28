@@ -12,6 +12,10 @@ export interface PartSlot extends Point {
 const ARC_SECTOR_FILL = 0.85;
 /** Separación entre partes apiladas de un compuesto. */
 const PART_FILL = 0.92;
+/** Fracción máxima de la banda radial ocupada por un racimo (mantiene aire con los aros). */
+const CLUSTER_BAND_FILL = 0.94;
+/** Margen adicional entre las cajas cuadradas (diagonal √2) dentro de un racimo. */
+const CLUSTER_BOX_FILL = 0.92;
 
 /** radial: apilados sobre el radio, del borde al centro (inward) o al revés. */
 function radial(count: number, a: NodeAnchor, center: Point, cfg: LayoutConfig): PartSlot[] {
@@ -25,17 +29,22 @@ function radial(count: number, a: NodeAnchor, center: Point, cfg: LayoutConfig):
   });
 }
 
-/** cluster: mini-anillo satélite inscrito en la celda del nodo; la 1.ª parte apunta afuera. */
+/**
+ * cluster: mini-anillo satélite con empaquetado basado en la diagonal (√2) de cada caja cuadrada.
+ * Garantiza separación entre esquinas para compuestos largos (4, 5+ partes) sin invadir el aro exterior.
+ */
 function cluster(count: number, a: NodeAnchor, cfg: LayoutConfig): PartSlot[] {
-  const d = a.slotSize;
-  if (count === 1) return [{ x: a.x, y: a.y, size: d, angle: a.angle }];
+  if (count === 1) return [{ x: a.x, y: a.y, size: a.slotSize, angle: a.angle }];
+  const maxD = Math.min(a.band * CLUSTER_BAND_FILL, chordForStep(a.radius, a.step) * SLOT_FILL);
+  const d = Math.min(a.slotSize * 1.15, maxD);
   const s = Math.sin(Math.PI / count);
-  const size = (d * s) / (1 + s);
-  const rho = (d - size) / 2;
+  const cell = (d * s) / (1 + s);
+  const rho = (d - cell) / 2;
+  const size = Math.min(a.slotSize, (cell / Math.SQRT2) * CLUSTER_BOX_FILL);
   const sign = directionSign(cfg.direction);
   return Array.from({ length: count }, (_, j) => {
     const local = a.angle + (sign * 360 * j) / count;
-    return { ...polarToCartesian(a, rho, local), size: size * PART_FILL, angle: a.angle };
+    return { ...polarToCartesian(a, rho, local), size, angle: a.angle };
   });
 }
 
